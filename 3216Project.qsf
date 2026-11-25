@@ -442,3 +442,4 @@ set_global_assignment -name VERILOG_FILE mem/control_interface.v
 set_global_assignment -name VERILOG_FILE mem/command.v
 set_global_assignment -name VERILOG_FILE VGA_Controller.v
 set_global_assignment -name QIP_FILE ip/pll.qip
+set_global_assignment -name QIP_FILE mem/memPLL/mpll.qip
