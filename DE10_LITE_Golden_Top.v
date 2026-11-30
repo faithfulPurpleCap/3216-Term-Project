@@ -133,7 +133,43 @@ module DE10_LITE_Golden_Top(
 //=======================================================
 //  Structural coding
 //=======================================================
+// ---- wires ----
+wire [9:0]  led_raw;
+wire [7:0]  rx_data;
+wire        rx_valid;
+wire [15:0] keys;
+wire [3:0]  last_key;
+wire        key_event;
 
+	// ---- raw-byte test (alr ran and tested in lab) ----
+uart_led_test t (
+    .MAX10_CLK1_50 (MAX10_CLK1_50),
+    .KEY           (KEY),
+    .receiver_pin  (GPIO[0]),
+    .LEDR          (led_raw)
+);
 
+// ---- real receiver + key decoder ----
+uart_receiver u_rx (
+    .clk   (MAX10_CLK1_50),
+    .rst_n (KEY[0]),
+    .rx    (GPIO[0]),
+    .data  (rx_data),
+    .valid (rx_valid)
+);
+
+key_input u_keys (
+    .clk       (MAX10_CLK1_50),
+    .rst_n     (KEY[0]),
+    .enable    (1'b1),
+    .rx_data   (rx_data),
+    .rx_valid  (rx_valid),
+    .keys      (keys),
+    .last_key  (last_key),
+    .key_event (key_event)
+);
+
+// SW9 down = raw byte, SW9 up = decoded keys (SW0 picks keys 0-7 or 8-F)
+assign LEDR = SW[9] ? {2'b00, (SW[0] ? keys[15:8] : keys[7:0])} : led_raw;
 
 endmodule
