@@ -1,0 +1,13 @@
+module chip8_mem_interface(
+	input clk,
+	input rd_en,
+	input wr_en,
+	input cmd, //0 for read, 1 for write
+	input [24:0] addr,
+	inout [15:0] data,
+	output valid,
+	output success	
+	);
+	
+	
+	

@@ -1,0 +1,18 @@
+module WriteData_FSM(
+	input sys_clk,
+	input rst_n,
+	input enable,
+	input [15:0] data,
+	input [24:0] target_addr,
+	output success
+	);
+
+	
+	localparam
+		IDLE = 3'd0,
+		LOAD_ADDRESS = 3'd1,
+		WAIT_FIFO = 3'd2,
+		WRITE_DATA = 3'd3,
+		
+		
+endmodule

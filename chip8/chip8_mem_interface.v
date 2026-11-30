@@ -1,0 +1,67 @@
+module chip8_mem_interface(
+	input sys_clk,
+	input clk,
+	input rst_n,
+	input enable,
+	input cmd, //0 for read, 1 for write
+	input [24:0] addr,
+	inout [15:0] data,
+	output valid, //SDRAM read success flag
+	output success	//SDRAM write success flag
+	);
+	
+	reg read_en, write_en;
+	
+	ReadData_FSM rd(.sys_clk(sys_clk), 
+						.clk(clk), 
+						.rst_n(rst_n), 
+						.enable(rd_en), 
+						.target_addr(addr), 
+						.data(data), 
+						.valid(valid)
+						);
+	
+	WriteData_FSM wr(
+						.sys_clk(sys_clk),
+						.clk(clk),
+						.enable(write_en),
+						.rst_n(rst_n),
+						.data(data),
+						.target_addr(addr),
+						.success(success)
+						);
+						
+	always @(posedge clk or negedge rst_n) begin
+	
+		if(!rst_n) begin
+		
+			read_en <= 1'b0;
+			write_en <= 1'b0;
+		
+		end else begin
+		
+			if(enable) begin
+			
+				if(cmd == 1'b0) begin
+					read_en <= 1'b1;
+					write_en <= 1'b0;
+				end else if (cmd == 1'b1) begin
+					write_en <= 1'b1;
+					read_en <= 1'b0;
+				end	
+			
+			end else begin
+			
+				write_en <= 1'b0;
+				read_en <= 1'b0;
+			
+			end
+			
+		end
+	
+	end
+	
+endmodule
+	
+	
+	

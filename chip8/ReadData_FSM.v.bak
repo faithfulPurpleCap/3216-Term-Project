@@ -1,0 +1,26 @@
+module ReadData_FSM(
+	input sys_clk,
+	input DRAM_clk,
+	input clk,
+	input rst_n,
+	output [15:0] data
+	);
+	
+	reg [24:0] sdram_addr = {13'b0, PC};
+	reg [2:0] state;
+	reg rd1_ld_reg;
+	reg rd1_rd_reg;
+	reg [15:0] out;
+	reg valid;
+	
+	localparam 
+		IDLE = 3'd0,
+		LOAD_ADDRESS = 3'd1,
+		WAIT_FIFO = 3'd2,
+		POP_DATA = 3'd3,
+		GET_DATA = 3'd4;
+
+		
+	always
+
+endmodule
