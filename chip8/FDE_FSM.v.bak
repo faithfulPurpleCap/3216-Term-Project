@@ -1,0 +1,41 @@
+module fetch_instruction(
+	input clk,
+	input enable,
+	input [11:0] PC,
+	input rst_n,
+	output [15:0] opcode	
+	);
+
+	reg [24:0] sdram_addr = {13'd0, PC};
+	reg [2:0] state;
+	reg rd1_ld_reg;
+	reg rd1_rd_reg;
+	reg [15:0] out;
+	reg valid;
+	
+	
+
+	
+	always @(posedge clk or negedge rst_n) begin
+	
+		if(!rst_n) begin
+			
+			//reset stuff
+		
+		end else if (enable) begin
+			//extract opcode and send to output
+			
+		
+		end
+	
+	
+	
+	end
+	
+
+	always @(*) begin
+	
+	
+	end
+
+endmodule

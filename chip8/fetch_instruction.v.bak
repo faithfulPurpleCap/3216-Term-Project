@@ -1,0 +1,10 @@
+module fetch_instruction(
+	input [11:0] PC,
+	output [15:0] opcode	
+	);
+
+	
+	
+
+
+endmodule

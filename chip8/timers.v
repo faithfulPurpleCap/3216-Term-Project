@@ -3,7 +3,7 @@ module delay_timer(
 	input rst_n,
 	input enable,
 	input [7:0] set,
-	output [7:0] out
+	output reg [7:0] out
 	);
 	
 	reg [7:0] delay;
@@ -51,7 +51,7 @@ module sound_timer(
 	input rst_n,
 	input enable,
 	input [7:0] set,
-	output [7:0] out
+	output reg [7:0] out
 	);
 	
 	reg [7:0] sound;

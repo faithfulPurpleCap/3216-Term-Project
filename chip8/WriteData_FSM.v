@@ -5,13 +5,14 @@ module WriteData_FSM( //Based on Gemini-written code
 	input rst_n,
 	input [15:0] data,
 	input [24:0] target_addr,
-	output success
+	output reg success,
+	output reg busy
 	);
 
 	
 	reg [2:0] state;
 	reg w_ld;
-	reg wr_full;
+	wire wr_full;
 	reg wr_en;
 	reg flag;
 	
@@ -82,8 +83,10 @@ module WriteData_FSM( //Based on Gemini-written code
 				
 				end
 		
-		end
+			endcase
 	
+		end
+		
 	end
 	
 	always @(*) begin
@@ -92,4 +95,15 @@ module WriteData_FSM( //Based on Gemini-written code
 		
 	end
 		
+	
+	always @(*) begin
+	
+		if(state != IDLE) begin
+			busy <= 1'b1;
+		end else begin
+			busy <= 1'b0;
+		end
+	
+	end
+	
 endmodule

@@ -1,16 +1,18 @@
 module chip8_mem_interface(
-	input sys_clk,
-	input clk,
+	input sys_clk, //mpll.clk0
+	input clk, //DE-10 clk
 	input rst_n,
 	input enable,
 	input cmd, //0 for read, 1 for write
 	input [24:0] addr,
 	inout [15:0] data,
 	output valid, //SDRAM read success flag
-	output success	//SDRAM write success flag
+	output success,	//SDRAM write success flag
+	output reg busy
 	);
 	
 	reg read_en, write_en;
+	wire r_busy, w_busy;
 	
 	ReadData_FSM rd(.sys_clk(sys_clk), 
 						.clk(clk), 
@@ -18,7 +20,8 @@ module chip8_mem_interface(
 						.enable(rd_en), 
 						.target_addr(addr), 
 						.data(data), 
-						.valid(valid)
+						.valid(valid),
+						.busy(r_busy)
 						);
 	
 	WriteData_FSM wr(
@@ -28,7 +31,8 @@ module chip8_mem_interface(
 						.rst_n(rst_n),
 						.data(data),
 						.target_addr(addr),
-						.success(success)
+						.success(success),
+						.busy(w_busy)
 						);
 						
 	always @(posedge clk or negedge rst_n) begin
@@ -37,6 +41,7 @@ module chip8_mem_interface(
 		
 			read_en <= 1'b0;
 			write_en <= 1'b0;
+			//busy <= 1'b0;
 		
 		end else begin
 		
@@ -57,6 +62,16 @@ module chip8_mem_interface(
 			
 			end
 			
+		end
+	
+	end
+	
+	always @(*) begin
+	
+		if(r_busy || w_busy) begin
+			busy <= 1'b1;
+		end else begin
+			busy <= 1'b0;
 		end
 	
 	end
