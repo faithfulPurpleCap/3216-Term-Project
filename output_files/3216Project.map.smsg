@@ -1,0 +1,1 @@
+Info (10281): Verilog HDL Declaration information at core.v(10): object "done" differs only in case from object "DONE" in the same scope File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 10

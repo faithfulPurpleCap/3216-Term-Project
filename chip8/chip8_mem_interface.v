@@ -17,7 +17,7 @@ module chip8_mem_interface(
 	ReadData_FSM rd(.sys_clk(sys_clk), 
 						.clk(clk), 
 						.rst_n(rst_n), 
-						.enable(rd_en), 
+						.enable(read_en), 
 						.target_addr(addr), 
 						.data(data), 
 						.valid(valid),
@@ -47,10 +47,10 @@ module chip8_mem_interface(
 		
 			if(enable) begin
 			
-				if(cmd == 1'b0) begin
+				if(cmd == 1'b0 && !busy) begin
 					read_en <= 1'b1;
 					write_en <= 1'b0;
-				end else if (cmd == 1'b1) begin
+				end else if (cmd == 1'b1 && !busy) begin
 					write_en <= 1'b1;
 					read_en <= 1'b0;
 				end	

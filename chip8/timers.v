@@ -7,11 +7,11 @@ module delay_timer(
 	);
 	
 	reg [7:0] delay;
-	reg clk_div;
+	wire clk_div;
 	
 	timer_clk_div div(clk, rst_n, clk_div);
 	
-	always @(posedge clk or negedge rst_n or posedge clk_div) begin
+	always @(posedge clk or negedge rst_n) begin
 	
 		if(!rst_n) begin
 			
@@ -55,11 +55,11 @@ module sound_timer(
 	);
 	
 	reg [7:0] sound;
-	reg clk_div;
+	wire clk_div;
 	
 	timer_clk_div div(clk, rst_n, clk_div);
 	
-	always @(posedge clk or negedge rst_n or posedge clk_div) begin
+	always @(posedge clk or negedge rst_n) begin
 	
 		if(!rst_n) begin
 			
@@ -102,30 +102,20 @@ module timer_clk_div(
 	
 	wire [27:0] div = 28'd50000000 / 60;
 	reg [27:0] count;
-	
-	always @(posedge clk or negedge rst_n) begin
-		
-		if(!rst_n) begin
 
-			out <= 1'b0;
+	always @(posedge clk or negedge rst_n) begin
+		if(!rst_n) begin
+			out   <= 1'b0;
 			count <= div;
-			
+		end else if(count == 28'd0) begin
+			out   <= 1'b1;      // one-cycle pulse at 60 Hz
+			count <= div;
 		end else begin
-		
-			if(count <= 28'd0) begin
-			
-				out <= ~out;
-				count <= div;
-			
-			end else begin
-			
-				count <= count - 28'd1;
-			
-			end
-		
+			out   <= 1'b0;
+			count <= count - 28'd1;
 		end
-	
 	end
+	
 	
 	
 endmodule

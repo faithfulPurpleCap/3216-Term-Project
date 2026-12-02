@@ -1,5 +1,5 @@
 Analysis & Synthesis report for 3216Project
-Mon Nov 30 14:06:00 2026
+Tue Dec  1 12:10:12 2026
 Quartus Prime Version 24.1std.0 Build 1077 03/04/2025 SC Lite Edition
 
 
@@ -11,6 +11,7 @@ Quartus Prime Version 24.1std.0 Build 1077 03/04/2025 SC Lite Edition
   3. Analysis & Synthesis Settings
   4. Parallel Compilation
   5. Analysis & Synthesis Messages
+  6. Analysis & Synthesis Suppressed Messages
 
 
 
@@ -37,7 +38,7 @@ on the Quartus Prime software download page.
 +--------------------------------------------------------------------------------------+
 ; Analysis & Synthesis Summary                                                         ;
 +------------------------------------+-------------------------------------------------+
-; Analysis & Synthesis Status        ; Failed - Mon Nov 30 14:06:00 2026               ;
+; Analysis & Synthesis Status        ; Failed - Tue Dec  1 12:10:12 2026               ;
 ; Quartus Prime Version              ; 24.1std.0 Build 1077 03/04/2025 SC Lite Edition ;
 ; Revision Name                      ; 3216Project                                     ;
 ; Top-level Entity Name              ; FetchDecodeExecute_FSM                          ;
@@ -164,16 +165,21 @@ on the Quartus Prime software download page.
 Info: *******************************************************************
 Info: Running Quartus Prime Analysis & Synthesis
     Info: Version 24.1std.0 Build 1077 03/04/2025 SC Lite Edition
-    Info: Processing started: Mon Nov 30 14:05:45 2026
+    Info: Processing started: Tue Dec  1 12:10:01 2026
 Info: Command: quartus_map --read_settings_files=on --write_settings_files=off 3216Project -c 3216Project
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
 Info (20030): Parallel compilation is enabled and will use 16 of the 16 processors detected
+Info (12021): Found 1 design units, including 1 entities, in source file mem/sdram_pll0_bb.v
+    Info (12023): Found entity 1: sdram_pll0 File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/sdram_pll0_bb.v Line: 35
+Error (10228): Verilog HDL error at sdram_pll0.v(40): module "sdram_pll0" cannot be declared more than once File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/sdram_pll0.v Line: 40
+Info (10499): HDL info at sdram_pll0_bb.v(35): see declaration for object "sdram_pll0" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/sdram_pll0_bb.v Line: 35
+Info (12021): Found 0 design units, including 0 entities, in source file mem/sdram_pll0.v
 Info (12021): Found 5 design units, including 5 entities, in source file chip8/core.v
     Info (12023): Found entity 1: cpu File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 1
-    Info (12023): Found entity 2: alu File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 81
-    Info (12023): Found entity 3: register_file File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 159
-    Info (12023): Found entity 4: program_counter File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 200
-    Info (12023): Found entity 5: stack File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 227
+    Info (12023): Found entity 2: alu File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 279
+    Info (12023): Found entity 3: register_file File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 357
+    Info (12023): Found entity 4: program_counter File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 398
+    Info (12023): Found entity 5: stack File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 425
 Info (12021): Found 1 design units, including 1 entities, in source file chip8/fde_fsm.v
     Info (12023): Found entity 1: FetchDecodeExecute_FSM File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/FDE_FSM.v Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file mem/sdram_wr_fifo.v
@@ -209,99 +215,17 @@ Info (12021): Found 1 design units, including 1 entities, in source file chip8/w
     Info (12023): Found entity 1: WriteData_FSM File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/WriteData_FSM.v Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file chip8/chip8_mem_interface.v
     Info (12023): Found entity 1: chip8_mem_interface File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/chip8_mem_interface.v Line: 1
-Warning (10236): Verilog HDL Implicit Net warning at WriteData_FSM.v(33): created implicit net for "wr_ld" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/WriteData_FSM.v Line: 33
-Warning (10236): Verilog HDL Implicit Net warning at chip8_mem_interface.v(20): created implicit net for "rd_en" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/chip8_mem_interface.v Line: 20
-Info (12127): Elaborating entity "FetchDecodeExecute_FSM" for the top level hierarchy
-Warning (10230): Verilog HDL assignment warning at FDE_FSM.v(89): truncated value with size 3 to match size of target (1) File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/FDE_FSM.v Line: 89
-Warning (10230): Verilog HDL assignment warning at FDE_FSM.v(114): truncated value with size 3 to match size of target (1) File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/FDE_FSM.v Line: 114
-Warning (10034): Output port "control" at FDE_FSM.v(7) has no driver File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/FDE_FSM.v Line: 7
-Info (10018): Can't recognize finite state machine "state" because it has a complex reset state
-Info (12128): Elaborating entity "chip8_mem_interface" for hierarchy "chip8_mem_interface:fetcher" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/FDE_FSM.v Line: 45
-Warning (10036): Verilog HDL or VHDL warning at chip8_mem_interface.v(14): object "read_en" assigned a value but never read File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/chip8_mem_interface.v Line: 14
-Info (12128): Elaborating entity "ReadData_FSM" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/chip8_mem_interface.v Line: 25
-Warning (10036): Verilog HDL or VHDL warning at ReadData_FSM.v(15): object "out" assigned a value but never read File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/ReadData_FSM.v Line: 15
-Info (12128): Elaborating entity "Sdram_Control" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/ReadData_FSM.v Line: 37
-Warning (10230): Verilog HDL assignment warning at Sdram_Control.v(313): truncated value with size 32 to match size of target (10) File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/Sdram_Control.v Line: 313
-Info (12128): Elaborating entity "control_interface" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|control_interface:control1" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/Sdram_Control.v Line: 172
-Warning (10230): Verilog HDL assignment warning at control_interface.v(120): truncated value with size 32 to match size of target (16) File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/control_interface.v Line: 120
-Warning (10230): Verilog HDL assignment warning at control_interface.v(125): truncated value with size 32 to match size of target (16) File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/control_interface.v Line: 125
-Warning (10230): Verilog HDL assignment warning at control_interface.v(150): truncated value with size 32 to match size of target (16) File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/control_interface.v Line: 150
-Info (12128): Elaborating entity "command" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|command:command1" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/Sdram_Control.v Line: 198
-Warning (10240): Verilog HDL Always Construct warning at command.v(239): inferring latch(es) for variable "oe_shift", which holds its previous value in one or more paths through the always construct File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/command.v Line: 239
-Warning (10240): Verilog HDL Always Construct warning at command.v(239): inferring latch(es) for variable "oe1", which holds its previous value in one or more paths through the always construct File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/command.v Line: 239
-Warning (10240): Verilog HDL Always Construct warning at command.v(239): inferring latch(es) for variable "oe2", which holds its previous value in one or more paths through the always construct File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/command.v Line: 239
-Info (12128): Elaborating entity "sdr_data_path" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|sdr_data_path:data_path1" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/Sdram_Control.v Line: 207
-Warning (10230): Verilog HDL assignment warning at sdr_data_path.v(26): truncated value with size 32 to match size of target (2) File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/sdr_data_path.v Line: 26
-Info (12128): Elaborating entity "Sdram_WR_FIFO" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/Sdram_Control.v Line: 220
-Info (12128): Elaborating entity "dcfifo" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/Sdram_WR_FIFO.v Line: 97
-Info (12130): Elaborated megafunction instantiation "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/Sdram_WR_FIFO.v Line: 97
-Info (12133): Instantiated megafunction "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component" with the following parameter: File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/Sdram_WR_FIFO.v Line: 97
-    Info (12134): Parameter "intended_device_family" = "MAX 10"
-    Info (12134): Parameter "lpm_hint" = "RAM_BLOCK_TYPE=M9K"
-    Info (12134): Parameter "lpm_numwords" = "512"
-    Info (12134): Parameter "lpm_showahead" = "OFF"
-    Info (12134): Parameter "lpm_type" = "dcfifo"
-    Info (12134): Parameter "lpm_width" = "16"
-    Info (12134): Parameter "lpm_widthu" = "9"
-    Info (12134): Parameter "overflow_checking" = "ON"
-    Info (12134): Parameter "rdsync_delaypipe" = "4"
-    Info (12134): Parameter "read_aclr_synch" = "OFF"
-    Info (12134): Parameter "underflow_checking" = "ON"
-    Info (12134): Parameter "use_eab" = "ON"
-    Info (12134): Parameter "write_aclr_synch" = "OFF"
-    Info (12134): Parameter "wrsync_delaypipe" = "4"
-Info (12021): Found 1 design units, including 1 entities, in source file db/dcfifo_54p1.tdf
-    Info (12023): Found entity 1: dcfifo_54p1 File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dcfifo_54p1.tdf Line: 41
-Info (12128): Elaborating entity "dcfifo_54p1" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component|dcfifo_54p1:auto_generated" File: c:/altera_lite/24.1std/quartus/libraries/megafunctions/dcfifo.tdf Line: 191
-Info (12021): Found 1 design units, including 1 entities, in source file db/a_gray2bin_ssa.tdf
-    Info (12023): Found entity 1: a_gray2bin_ssa File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/a_gray2bin_ssa.tdf Line: 23
-Info (12128): Elaborating entity "a_gray2bin_ssa" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component|dcfifo_54p1:auto_generated|a_gray2bin_ssa:rdptr_g_gray2bin" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dcfifo_54p1.tdf Line: 56
-Info (12021): Found 1 design units, including 1 entities, in source file db/a_graycounter_rh6.tdf
-    Info (12023): Found entity 1: a_graycounter_rh6 File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/a_graycounter_rh6.tdf Line: 25
-Info (12128): Elaborating entity "a_graycounter_rh6" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component|dcfifo_54p1:auto_generated|a_graycounter_rh6:rdptr_g1p" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dcfifo_54p1.tdf Line: 60
-Info (12021): Found 1 design units, including 1 entities, in source file db/a_graycounter_nvb.tdf
-    Info (12023): Found entity 1: a_graycounter_nvb File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/a_graycounter_nvb.tdf Line: 25
-Info (12128): Elaborating entity "a_graycounter_nvb" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component|dcfifo_54p1:auto_generated|a_graycounter_nvb:wrptr_g1p" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dcfifo_54p1.tdf Line: 61
-Info (12021): Found 1 design units, including 1 entities, in source file db/altsyncram_b681.tdf
-    Info (12023): Found entity 1: altsyncram_b681 File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/altsyncram_b681.tdf Line: 28
-Info (12128): Elaborating entity "altsyncram_b681" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component|dcfifo_54p1:auto_generated|altsyncram_b681:fifo_ram" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dcfifo_54p1.tdf Line: 62
-Info (12021): Found 1 design units, including 1 entities, in source file db/dffpipe_oe9.tdf
-    Info (12023): Found entity 1: dffpipe_oe9 File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dffpipe_oe9.tdf Line: 25
-Info (12128): Elaborating entity "dffpipe_oe9" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component|dcfifo_54p1:auto_generated|dffpipe_oe9:rs_brp" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dcfifo_54p1.tdf Line: 69
-Info (12021): Found 1 design units, including 1 entities, in source file db/alt_synch_pipe_8pl.tdf
-    Info (12023): Found entity 1: alt_synch_pipe_8pl File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/alt_synch_pipe_8pl.tdf Line: 27
-Info (12128): Elaborating entity "alt_synch_pipe_8pl" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component|dcfifo_54p1:auto_generated|alt_synch_pipe_8pl:rs_dgwp" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dcfifo_54p1.tdf Line: 71
-Info (12021): Found 1 design units, including 1 entities, in source file db/dffpipe_pe9.tdf
-    Info (12023): Found entity 1: dffpipe_pe9 File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dffpipe_pe9.tdf Line: 25
-Info (12128): Elaborating entity "dffpipe_pe9" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component|dcfifo_54p1:auto_generated|alt_synch_pipe_8pl:rs_dgwp|dffpipe_pe9:dffpipe13" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/alt_synch_pipe_8pl.tdf Line: 35
-Info (12021): Found 1 design units, including 1 entities, in source file db/alt_synch_pipe_9pl.tdf
-    Info (12023): Found entity 1: alt_synch_pipe_9pl File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/alt_synch_pipe_9pl.tdf Line: 27
-Info (12128): Elaborating entity "alt_synch_pipe_9pl" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component|dcfifo_54p1:auto_generated|alt_synch_pipe_9pl:ws_dgrp" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dcfifo_54p1.tdf Line: 74
-Info (12021): Found 1 design units, including 1 entities, in source file db/dffpipe_qe9.tdf
-    Info (12023): Found entity 1: dffpipe_qe9 File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dffpipe_qe9.tdf Line: 25
-Info (12128): Elaborating entity "dffpipe_qe9" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component|dcfifo_54p1:auto_generated|alt_synch_pipe_9pl:ws_dgrp|dffpipe_qe9:dffpipe16" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/alt_synch_pipe_9pl.tdf Line: 35
-Info (12021): Found 1 design units, including 1 entities, in source file db/cmpr_di5.tdf
-    Info (12023): Found entity 1: cmpr_di5 File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/cmpr_di5.tdf Line: 23
-Info (12128): Elaborating entity "cmpr_di5" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_WR_FIFO:write_fifo1|dcfifo:dcfifo_component|dcfifo_54p1:auto_generated|cmpr_di5:rdempty_eq_comp" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/db/dcfifo_54p1.tdf Line: 81
-Info (12128): Elaborating entity "Sdram_RD_FIFO" for hierarchy "chip8_mem_interface:fetcher|ReadData_FSM:rd|Sdram_Control:mem|Sdram_RD_FIFO:read_fifo1" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/Sdram_Control.v Line: 246
-Info (12128): Elaborating entity "WriteData_FSM" for hierarchy "chip8_mem_interface:fetcher|WriteData_FSM:wr" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/chip8_mem_interface.v Line: 36
-Warning (10036): Verilog HDL or VHDL warning at WriteData_FSM.v(14): object "w_ld" assigned a value but never read File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/WriteData_FSM.v Line: 14
-Info (12128): Elaborating entity "cpu" for hierarchy "cpu:chip" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/FDE_FSM.v Line: 61
-Warning (10034): Output port "disp_w" at core.v(7) has no driver File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 7
-Warning (10034): Output port "disp_h" at core.v(8) has no driver File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 8
-Warning (10034): Output port "opcode" at core.v(10) has no driver File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 10
-Info (12128): Elaborating entity "register_file" for hierarchy "cpu:chip|register_file:rf_chip8" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 47
-Warning (10240): Verilog HDL Always Construct warning at core.v(178): inferring latch(es) for variable "i", which holds its previous value in one or more paths through the always construct File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 178
-Info (12128): Elaborating entity "alu" for hierarchy "cpu:chip|alu:alu_chip8" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 55
-Info (12128): Elaborating entity "program_counter" for hierarchy "cpu:chip|program_counter:pc_chip8" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 64
-Info (12128): Elaborating entity "stack" for hierarchy "cpu:chip|stack:stack_chip8" File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 76
-Error (12006): Node instance "sdram_pll0_inst" instantiates undefined entity "sdram_pll0". Ensure that required library paths are specified correctly, define the specified entity, or change the instantiation. If this entity represents Intel FPGA or third-party IP, generate the synthesis files for the IP. File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/Sdram_Control.v Line: 153
-Error (12006): Node instance "sdram_pll0_inst" instantiates undefined entity "sdram_pll0". Ensure that required library paths are specified correctly, define the specified entity, or change the instantiation. If this entity represents Intel FPGA or third-party IP, generate the synthesis files for the IP. File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/mem/Sdram_Control.v Line: 153
-Error (12006): Node instance "d" instantiates undefined entity "decoder". Ensure that required library paths are specified correctly, define the specified entity, or change the instantiation. If this entity represents Intel FPGA or third-party IP, generate the synthesis files for the IP. File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/FDE_FSM.v Line: 55
-Error: Quartus Prime Analysis & Synthesis was unsuccessful. 3 errors, 24 warnings
-    Error: Peak virtual memory: 4754 megabytes
-    Error: Processing ended: Mon Nov 30 14:06:00 2026
-    Error: Elapsed time: 00:00:15
-    Error: Total CPU time (on all processors): 00:00:37
+Info (144001): Generated suppressed messages file C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/output_files/3216Project.map.smsg
+Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 4 warnings
+    Error: Peak virtual memory: 4729 megabytes
+    Error: Processing ended: Tue Dec  1 12:10:12 2026
+    Error: Elapsed time: 00:00:11
+    Error: Total CPU time (on all processors): 00:00:28
+
+
++------------------------------------------+
+; Analysis & Synthesis Suppressed Messages ;
++------------------------------------------+
+The suppressed messages can be found in C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/output_files/3216Project.map.smsg.
 
 

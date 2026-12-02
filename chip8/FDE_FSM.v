@@ -1,9 +1,30 @@
-module FetchDecodeExecute_FSM(
-	input sys_clk,
-	input clk,
+module FetchDecodeExecute_FSM( //top level file for project
+
+	//FSM signals
+	input clk, //De10 clk 50MHz
+	input clk100m, //100 MHz pll; remove and turn into register
 	input rst_n,
-	input [11:0] pc,
-	output control
+	input [15:0] keys, //potentially turn to reg for UART
+	
+	//SDRAM signals
+	output [12:0] sa,
+	output [1:0] ba,
+	output [1:0] cs_n,
+	output cke,
+	output ras_n,
+	output cas_n,
+	output [1:0] dqm, // == {DRAM_UDQM, DRAM_LDQM}
+	inout wire [15:0] data,
+
+	
+	
+	//VGA signals
+	
+	
+	
+	
+	//UART signals
+	
 	);
 
 	
@@ -27,23 +48,28 @@ module FetchDecodeExecute_FSM(
 	reg execution_flag;
 	reg exe_enable;
 	reg [24:0] addr;
-	wire [15:0] opcode;
+	reg [15:0] opcode;
+	reg init_en, init_done;
 	
 	
 	//execution words
-	reg c, x, y, n, nn, nnn;
+	wire [3:0]  c, x, y, n;
+	wire [7:0]  nn;
+	wire [11:0] nnn;
+	wire [11:0] PC;
+	wire done;
 	
-	chip8_mem_interface fetcher(.sys_clk(sys_clk),
+	chip8_mem_interface fetcher(.sys_clk(clk100m),
 										.clk(clk),
 										.rst_n(rst_n),
 										.enable(fetch_enable),
 										.cmd(1'b0),
 										.addr(addr),
-										.data(opcode),
+										.data(data),
 										.valid(valid),
 										.busy(fetch_busy)
 										);
-	decoder d(.clk(clk),
+	chip8_decoder d(.clk(clk),
 				.opcode(opcode),
 				.enable(decode_enable),
 				.c(c),
@@ -54,22 +80,49 @@ module FetchDecodeExecute_FSM(
 				.nnn(nnn)
 				);
 				
-	cpu chip(.clk(clk),
-				.rst(rst_n),
-				.start(exe_enable),
-				.opcode(opcode)
-				);
+	cpu chip(.clk(clk), 
+		.rst(rst_n), 
+		.start(exe_enable), 
+		.keys(keys),
+      .c(c), 
+		.x(x), 
+		.y(y), 
+		.n(n), 
+		.nn(nn), 
+		.nnn(nnn),
+      .done(done),
+		.PC(PC));
+		
+	Sdram_Control mem(.SA(sa),
+							.BA(ba),
+							.CS_N(cs_n),
+							.CKE(cke),
+							.RAS_N(ras_n),
+							.CAS_N(cas_n),
+							.DQM(dqm)
+							);
+	
+	bram_to_sdram transfer(.clk(clk),
+					.reset_n(rst_n),
+					.enable(init_en),
+					.clr(),
+					.init_done(init_done)
+					);
+	
 	
 	always @(posedge clk or negedge rst_n) begin
 	
 		if(!rst_n) begin
 			
 			//reset system
-			if(state != EXECUTE)begin
-			
-				state <= INIT;
+				if(execution_flag != RUNNING) begin
+					state         <= INIT;
+					fetch_enable  <= 1'b0;
+					decode_enable <= 1'b0;
+					exe_enable    <= 1'b0;
+					init_en <= 1'b0;
+				end
 				
-			end
 		end else begin
 			
 			case(state)
@@ -78,14 +131,11 @@ module FetchDecodeExecute_FSM(
 				//initialize parameters and wait for everything to boot
 					fetch_enable <= 1'b0;
 					decode_enable <= 1'b0;
-					c <= 1'b0;
-					x <= 1'b0;
-					y <= 1'b0;
-					n <= 1'b0;
-					nn <= 1'b0;
-					nnn <= 1'b0;
 					exe_enable <= 1'b0;
-					state <= FETCH;
+					init_en <= 1'b0;
+					if(init_done) begin
+						state <= FETCH;
+					end
 					execution_flag <= READY;
 				end
 				
@@ -99,8 +149,8 @@ module FetchDecodeExecute_FSM(
 				end
 				
 				DECODE: begin
+					fetch_enable <= 1'b0;
 					if(valid) begin
-						fetch_enable <= 1'b0;
 						decode_enable <= 1'b1;
 						state <= EXECUTE;
 					end
@@ -117,16 +167,15 @@ module FetchDecodeExecute_FSM(
 					if(execution_flag == RUNNING) begin
 						state <= WAIT;
 					end
-				
+				 
 				end
 				
 				WAIT: begin
-				//Receive completed execution/ signals
-					//TODO: implement received completed execution signals, then set
-					//execution_flag to READY
-					if(execution_flag == READY) begin
-						state <= FETCH;
-					end
+					exe_enable <= 1'b0;
+					if (done) begin
+        				execution_flag <= READY;
+        				state <= FETCH;
+    				end
 				end
 			
 			endcase
@@ -140,7 +189,8 @@ module FetchDecodeExecute_FSM(
 
 	always @(*) begin
 	
-		addr <= {13'd0, pc};
+		addr <= {13'd0, PC};
+		opcode <= data;
 	
 	end
 
