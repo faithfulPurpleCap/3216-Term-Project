@@ -11,10 +11,10 @@ module WriteData_FSM( //Based on Gemini-written code
 
 	
 	reg [2:0] state;
-	reg w_ld;
-	wire wr_full;
-	reg wr_en;
-	reg flag;
+//	reg w_ld;
+//	wire wr_full;
+//	reg wr_en;
+//	reg flag;
 	
 	localparam
 		IDLE = 3'd0,
@@ -22,18 +22,18 @@ module WriteData_FSM( //Based on Gemini-written code
 		WRITE_DATA = 3'd2,
 		CLOSE = 3'd3;
 	
-	Sdram_Control mem(
-		.RESET_N(rst_n),
-		.CLK(sys_clk),
-		.WR_DATA(data),
-		.WR(wr_en),
-		.WR_ADDR(target_addr),
-		.WR_MAX_ADDR(25'd33554432),
-		.WR_LENGTH(8'd8),
-		.WR_LOAD(wr_ld),
-		.WR_CLK(clk),
-		.WR_FULL(wr_full),	
-	);
+//	Sdram_Control mem(
+//		.RESET_N(rst_n),
+//		.CLK(sys_clk),
+//		.WR_DATA(data),
+//		.WR(wr_en),
+//		.WR_ADDR(target_addr),
+//		.WR_MAX_ADDR(25'd33554432),
+//		.WR_LENGTH(8'd8),
+//		.WR_LOAD(wr_ld),
+//		.WR_CLK(clk),
+//		.WR_FULL(wr_full),	
+//	);
 	
 	always @(posedge clk or negedge rst_n) begin
 	

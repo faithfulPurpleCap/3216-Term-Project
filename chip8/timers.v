@@ -9,9 +9,9 @@ module delay_timer(
 	reg [7:0] delay;
 	wire clk_div;
 	
-	timer_clk_div div(clk, rst_n, clk_div);
+	timer_pll div(.inclk0(clk), .areset(rst_n), .c0(clk_div));
 	
-	always @(posedge clk or negedge rst_n) begin
+	always @(posedge clk_div or negedge rst_n) begin
 	
 		if(!rst_n) begin
 			
@@ -25,7 +25,7 @@ module delay_timer(
 				
 			end else begin
 			
-				if(delay > 8'd0 && clk_div == 1'b1) begin
+				if(delay > 8'd0) begin
 					delay <= delay - 8'd1;
 				end else begin
 					delay <= delay;
@@ -57,9 +57,9 @@ module sound_timer(
 	reg [7:0] sound;
 	wire clk_div;
 	
-	timer_clk_div div(clk, rst_n, clk_div);
+	timer_pll div(.inclk0(clk), .areset(rst_n), .c0(clk_div));
 	
-	always @(posedge clk or negedge rst_n) begin
+	always @(posedge clk_div or negedge rst_n) begin
 	
 		if(!rst_n) begin
 			
@@ -73,7 +73,7 @@ module sound_timer(
 				
 			end else begin
 			
-				if(sound > 8'd0 && clk_div == 1'b1) begin
+				if(sound > 8'd0) begin
 					sound <= sound - 8'd1;
 				end else begin
 					sound <= sound;

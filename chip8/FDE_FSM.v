@@ -2,9 +2,8 @@ module FetchDecodeExecute_FSM( //top level file for project
 
 	//FSM signals
 	input clk, //De10 clk 50MHz
-	input clk100m, //100 MHz pll; remove and turn into register
+	//input clk100m, //100 MHz pll; remove and turn into register
 	input rst_n,
-	input [15:0] keys, //potentially turn to reg for UART
 	
 	//SDRAM signals
 	output [12:0] sa,
@@ -19,11 +18,13 @@ module FetchDecodeExecute_FSM( //top level file for project
 	
 	
 	//VGA signals
-	
+	output wire h_sync, v_sync,
+   output wire [3:0] red, green, blue,
 	
 	
 	
 	//UART signals
+	input rx
 	
 	);
 
@@ -49,7 +50,9 @@ module FetchDecodeExecute_FSM( //top level file for project
 	reg exe_enable;
 	reg [24:0] addr;
 	reg [15:0] opcode;
-	reg init_en, init_done;
+	reg init_en;
+	wire init_done;
+	wire clk100m;
 	
 	
 	//execution words
@@ -59,6 +62,7 @@ module FetchDecodeExecute_FSM( //top level file for project
 	wire [11:0] PC;
 	wire done;
 	
+	
 	chip8_mem_interface fetcher(.sys_clk(clk100m),
 										.clk(clk),
 										.rst_n(rst_n),
@@ -66,7 +70,6 @@ module FetchDecodeExecute_FSM( //top level file for project
 										.cmd(1'b0),
 										.addr(addr),
 										.data(data),
-										.valid(valid),
 										.busy(fetch_busy)
 										);
 	chip8_decoder d(.clk(clk),
@@ -82,8 +85,7 @@ module FetchDecodeExecute_FSM( //top level file for project
 				
 	cpu chip(.clk(clk), 
 		.rst(rst_n), 
-		.start(exe_enable), 
-		.keys(keys),
+		.start(exe_enable),
       .c(c), 
 		.x(x), 
 		.y(y), 
@@ -91,7 +93,14 @@ module FetchDecodeExecute_FSM( //top level file for project
 		.nn(nn), 
 		.nnn(nnn),
       .done(done),
-		.PC(PC));
+		.PC(PC),
+		.rx(rx),
+		.h_sync(h_sync),
+		.v_sync(v_sync),
+		.red(red),
+		.green(green),
+		.blue(blue)
+		);
 		
 	Sdram_Control mem(.SA(sa),
 							.BA(ba),
@@ -109,6 +118,10 @@ module FetchDecodeExecute_FSM( //top level file for project
 					.init_done(init_done)
 					);
 	
+	mpll minst(.inclk0(clk),
+				.c0(clk100m)
+				);
+	
 	
 	always @(posedge clk or negedge rst_n) begin
 	
@@ -116,7 +129,7 @@ module FetchDecodeExecute_FSM( //top level file for project
 			
 			//reset system
 				if(execution_flag != RUNNING) begin
-					state         <= INIT;
+					state         <= FETCH;
 					fetch_enable  <= 1'b0;
 					decode_enable <= 1'b0;
 					exe_enable    <= 1'b0;

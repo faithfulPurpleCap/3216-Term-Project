@@ -1,25 +1,29 @@
 module cpu(
     // inputs
 	input	    clk, rst, start,
-	input	    [15:0] keys,
+	//input	    wire [15:0] keys,
     input       [3:0] c, x, y, n,
     input       [7:0] nn,
     input       [11:0] nnn,
-
+	input rx, //UART input
     // outputs
 	output      done,
-    output      [11:0] PC
+    output      [11:0] PC,
+	 
+	 //VGA outputs
+	 output wire h_sync, v_sync,
+    output wire [3:0] red, green, blue
 );
 // param for FSM for CPU to set control signals, before use in code
-localparam IDLE = 2'd0, EXEC = 2'd1, FLAG = 2'd2, DONE = 2'd3;
+localparam IDLE = 2'd0, EXEC = 2'd1, FLAG = 2'd2, DONE = 2'd3, MEM_REQUEST = 3'd4, MEM_WAIT = 3'd5;
 reg [1:0] state;
 
 
 // register file signals
 wire [7:0] rs1data, rs2data;
-wire [3:0] rs1x = (c == 4'hB) ? 4'h0 : x;
-wire [3:0] rs2y = y;
-wire [3:0] rd = (state == FLAG) ? 4'hF : x;
+reg [3:0] rs1x;
+reg [3:0] rs2y;
+reg [3:0] rd;
 
 reg [7:0] data_wb;
 reg regwren;
@@ -42,6 +46,7 @@ wire [7:0] SP;
 wire stack_full, stack_empty;
 
 reg [11:0] I;
+reg [3:0] mem_index;
 
 // latched value that writes for operations that need a carry at same time
 reg flag_carry;
@@ -55,7 +60,9 @@ reg mem_enable;
 reg mem_cmd;
 reg [24:0] addr;
 wire [15:0] data;
+reg mem_data;
 reg mem_busy;
+wire busy;
 wire valid, success;
 
 //memory clock signals
@@ -64,20 +71,40 @@ wire clk100m;
 
 //BCD outputs
 reg [7:0] bcd_in;
-reg [3:0] bcd_h; //hundreds
-reg [3:0] bcd_t; //tens
-reg [3:0] bcd_o; //ones
+wire [3:0] bcd_h; //hundreds
+wire [3:0] bcd_t; //tens
+wire [3:0] bcd_o; //ones
 
 
 //LFSR outputs
-reg [7:0] rand;
+wire [7:0] rand;
 
-integer k;
+//UART wires and signals
+wire [7:0] rx_data;
+wire rx_valid;
+wire [3:0] last_key;
+wire key_event;
+wire [15:0] keys;
+
+//VGA wires and signals
+wire pixel_clk;
+reg clear_screen;
+reg draw_start;
+reg [7:0] draw_x, draw_y;
+reg [3:0] sprite_height;
+reg [7:0] sprite_data;
+wire row_ready, draw_done, collision;
+reg row_valid;
+
+reg [3:0] k;
 reg [3:0] key_idx;
 always @(*) begin
     key_idx = 4'd0;
-    for (k = 0; k < 16; k = k + 1)
-        if (keys[k]) key_idx = k[3:0];
+    for (k = 4'd0; k < 4'd16; k = k + 4'd1) begin
+        if (keys[k]) begin
+				key_idx = k[3:0];
+			end
+	end
 end
 
 
@@ -117,6 +144,7 @@ always @(*) begin
 
     if (state == EXEC) begin
         pc_enable = 1'b1;                       // default: PC <- PC + 2
+		  rd = x;
         case (c)
             4'h0: if (nn == 8'hEE) begin
                         pop     = 1'b1;
@@ -192,7 +220,7 @@ always @(*) begin
 
             4'hF: case (nn)
                     8'h07: begin regwren = 1'b1; data_wb = delay_val; end
-                    8'h0A: if (|keys) begin
+                    8'h0A: if (!keys) begin
                         regwren = 1'b1;
                         data_wb = {4'd0, key_idx};
                     end else begin
@@ -202,47 +230,106 @@ always @(*) begin
                     8'h18: sound_load = 1'b1;
                     8'h1E: ;
 						  
-						  8'h29: ;
+						  8'h29: ; //font character instruction
 						  
 						  8'h33: begin
+								//get BCD of VX
 								rs1x = x;
-								bcd_in = rs1data;					  
+								bcd_in = rs1data;	
+								
+								//write BCD of VX to I, I + 1 and I + 2
+								if(!mem_busy) begin
+									mem_cmd = 1'b1;
+									mem_enable = 1'b1;
+									addr = I;
+									mem_data = bcd_h;
+									
+									addr = I + 12'd1;
+									mem_data = bcd_t;
+									
+									addr = I + 12'd2;
+									mem_data = bcd_o;
+									
+									mem_enable = 1'b0;
+								end
+								
 						  end
 						  
-						  8'h55: begin
-						  
-								 
-						  
-						  end
+						  8'h55: ;
 						  
 						  8'h65: ;
 						  
                     default: ;
                   endcase
 
-            4'hA:
-					I <= nnn; //
+            4'hA: ; // 
 
-				4'hD:
-					; //display (VGA output)
+				4'hD:begin
+					
+					rs1x = x;
+					rs2y = y;
+					
+					draw_x = rs1data & 8'd63;
+					draw_y = rs2data & 8'd31;
+					
+					rd = 4'd15;
+					data_wb = 8'd0;
+					
+					sprite_height = n;
+					
+					draw_start = 1'b1;
+					draw_start = 1'b0;
+					
+				end //display (VGA output)
 				
-				4'h0:; //clear screen
+				4'h0: begin
+				
+					clear_screen = 1'b1;
+					clear_screen = 1'b0;
+				end
+				 //clear screen
 				
 				4'hC: begin
-					rd <= x;
-					data_wb <= nn & rand;
-					
+					data_wb = nn & rand;
+				end
+				
+				4'hB: begin
+				
+					rs2y = 4'd0;
+					pc_load = 1'b1;
+					pc_next = nnn + {4'd0, rs2data};
 				
 				end
 				
-				
             default: ;
         endcase
-    end
-    else if (state == FLAG) begin
+    
+    end else if (state == MEM_REQUEST || state == MEM_WAIT) begin
+        rs1x = mem_index;
+        rd = mem_index;
+        addr = {13'd0, I + {8'd0, mem_index}};
+        mem_cmd = (nn == 8'h55);
+
+        if (state == MEM_REQUEST) begin
+            mem_enable = 1'b1;
+        end else if ((mem_cmd && success) || (!mem_cmd && valid)) begin
+            if (!mem_cmd) begin
+                regwren = 1'b1;
+                data_wb = data[7:0];
+            end
+        end
+					
+				
+				
+//            default: ;
+//        endcase
+    
+    end else if (state == FLAG) begin
         regwren = 1'b1;
         data_wb = {7'd0, flag_carry};
+		  rd = 4'hF;
     end
+
 end
 
 // changes btwn states, sets the latch and I
@@ -251,6 +338,7 @@ always @(posedge clk or negedge rst) begin
         state  <= IDLE;
         flag_carry <= 1'b0;
         I      <= 12'd0;
+		  mem_index <= 4'd0;
     end else begin
         case (state)
             IDLE: if (start) state <= EXEC;
@@ -259,14 +347,41 @@ always @(posedge clk or negedge rst) begin
                 flag_carry <= alu_flag;
                 if (c == 4'hA) I <= nnn;
                 else if (c == 4'hF && nn == 8'h1E) I <= I + rs1data;
-                state <= needs_flag ? FLAG : DONE;
+					 if (c == 4'hF && (nn == 8'h55 || nn == 8'h65)) begin
+                    mem_index <= 4'd0;
+                    state <= MEM_REQUEST;
+                end else begin
+                    state <= needs_flag ? FLAG : DONE;
+                end
+               
             end
 
             FLAG: state <= DONE;
+				
+				MEM_REQUEST: state <= MEM_WAIT;
+            MEM_WAIT: begin
+                if ((nn == 8'h55 && success) || (nn == 8'h65 && valid)) begin
+                    if (mem_index == x)
+                        state <= DONE;
+                    else begin
+                        mem_index <= mem_index + 4'd1;
+                        state <= MEM_REQUEST;
+                    end
+                end
+            end
+				
             DONE: state <= IDLE;
         endcase
     end
+	 
+	 
 end
+
+	always @(*) begin
+	 
+		mem_data <= data;
+		mem_busy <= busy;
+	 end
 
 
     register_file rf_chip8 (
@@ -338,7 +453,7 @@ end
 						.lfsr(rand)
 						);
 						
-	mpll_inst memclk(.inclk0(clk),
+	mpll memclk(.inclk0(clk),
 						.c0(clk100m)
 						);
 	
@@ -347,13 +462,51 @@ end
 												.rst_n(rst),
 												.enable(mem_enable),
 												.cmd(mem_cmd),
-												.addr(addr)
+												.addr(addr),
 												.data(data),
 												.valid(valid),
 												.success(success),
-												.busy(mem_busy)
+												.busy(busy)
 												);
+	uart_receiver u_rx(.clk(clk),
+							.rst_n(rst),
+							.rx(rx),
+							.data(rx_data),
+							.valid(rx_valid)
+							);
+							
+	key_input(.clk(clk),
+				.rst_n(rst),
+				.enable(1'b1),
+				.rx_data(rx_data),
+				.rx_valid(rx_valid),
+				.keys(keys),
+				.last_key(last_key),
+				.key_event(key_event)
+				);
 	
+	pll vgapll(.inclk0(clk),
+					.c0(pixel_clk)
+					);
+					
+	chip8_graphics vga(.pixel_clk(pixel_clk),
+							.reset_n(rst),
+							.clear_screen(clear_screen),
+							.draw_start(draw_start),
+							.draw_x(draw_x),
+							.draw_y(draw_y),
+							.sprite_height(sprite_height),
+							.row_valid(row_valid),
+							.sprite_data(sprite_data),
+							.row_ready(row_ready),
+							.draw_done(draw_done),
+							.collision(collision),
+							.h_sync(h_sync),
+							.v_sync(v_sync),
+							.red(red),
+							.green(green),
+							.blue(blue)
+							);
 
 endmodule
 

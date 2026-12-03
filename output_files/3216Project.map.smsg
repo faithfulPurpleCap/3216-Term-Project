@@ -1,1 +1,3 @@
+Warning (10268): Verilog HDL information at chip8_framebuffer.v(22): always construct contains both blocking and non-blocking assignments File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/vga/chip8_framebuffer.v Line: 22
+Info (10281): Verilog HDL Declaration information at uart_receiver.v(21): object "data" differs only in case from object "DATA" in the same scope File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/uart/uart_receiver.v Line: 21
 Info (10281): Verilog HDL Declaration information at core.v(10): object "done" differs only in case from object "DONE" in the same scope File: C:/Quartus Projects/EECS 3216/3216 Term Project/3216 Term Project/chip8/core.v Line: 10
