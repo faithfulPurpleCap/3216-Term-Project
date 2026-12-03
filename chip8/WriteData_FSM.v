@@ -11,16 +11,18 @@ module WriteData_FSM( //Based on Gemini-written code
 
 	
 	reg [2:0] state;
-	reg w_ld;
+	reg wr_ld;
 	wire wr_full;
+	wire [15:0] wr_use;
 	reg wr_en;
-	reg flag;
+	reg wr_seen_data;
 	
 	localparam
 		IDLE = 3'd0,
 		LOAD_ADDRESS = 3'd1,
 		WRITE_DATA = 3'd2,
-		CLOSE = 3'd3;
+		CLOSE = 3'd3,
+		WAIT_WRITE = 3'd4;
 	
 	Sdram_Control mem(
 		.RESET_N(rst_n),
@@ -28,11 +30,12 @@ module WriteData_FSM( //Based on Gemini-written code
 		.WR_DATA(data),
 		.WR(wr_en),
 		.WR_ADDR(target_addr),
-		.WR_MAX_ADDR(25'd33554432),
-		.WR_LENGTH(8'd8),
+		.WR_MAX_ADDR(25'h1ffffff),
+		.WR_LENGTH(9'd1),
 		.WR_LOAD(wr_ld),
 		.WR_CLK(clk),
-		.WR_FULL(wr_full),	
+		.WR_FULL(wr_full),
+		.WR_USE(wr_use)
 	);
 	
 	always @(posedge clk or negedge rst_n) begin
@@ -40,10 +43,12 @@ module WriteData_FSM( //Based on Gemini-written code
 		if(!rst_n) begin
 		
 			state <= IDLE;
-			w_ld <= 1'b1;
+			wr_ld <= 1'b0;
 			wr_en <= 1'b0;
-			flag <= 1'b0;
+			wr_seen_data <= 1'b0;
+			success <= 1'b0;
 		end else begin
+			success <= 1'b0;
 		
 			case (state)
 			
@@ -51,14 +56,16 @@ module WriteData_FSM( //Based on Gemini-written code
 				
 					if(enable) begin
 						state <= LOAD_ADDRESS;
+						wr_ld <= 1'b1;
 						wr_en <= 1'b0;
+						wr_seen_data <= 1'b0;
 					end
 				
 				end
 				
 				LOAD_ADDRESS: begin
 				
-					w_ld <= 1'b1;
+					wr_ld <= 1'b0;
 					state <= WRITE_DATA;
 				
 				end
@@ -68,7 +75,6 @@ module WriteData_FSM( //Based on Gemini-written code
 					if (!wr_full) begin
 						
 						wr_en <= 1'b1;
-						flag <= 1'b1;
 						state <= CLOSE;
 						
 					end
@@ -78,9 +84,16 @@ module WriteData_FSM( //Based on Gemini-written code
 				CLOSE: begin
 				
 					wr_en <= 1'b0;
-					flag <= 1'b0;
-					state <= IDLE;
-				
+					state <= WAIT_WRITE;
+				end
+
+				WAIT_WRITE: begin
+					if (wr_use != 16'd0)
+						wr_seen_data <= 1'b1;
+					else if (wr_seen_data) begin
+						success <= 1'b1;
+						state <= IDLE;
+					end
 				end
 		
 			endcase
@@ -88,13 +101,6 @@ module WriteData_FSM( //Based on Gemini-written code
 		end
 		
 	end
-	
-	always @(*) begin
-	
-		success <= flag;
-		
-	end
-		
 	
 	always @(*) begin
 	

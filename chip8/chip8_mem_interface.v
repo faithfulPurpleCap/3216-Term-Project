@@ -5,7 +5,8 @@ module chip8_mem_interface(
 	input enable,
 	input cmd, //0 for read, 1 for write
 	input [24:0] addr,
-	inout [15:0] data,
+	input [15:0] write_data,
+	output [15:0] read_data,
 	output valid, //SDRAM read success flag
 	output success,	//SDRAM write success flag
 	output reg busy
@@ -19,7 +20,7 @@ module chip8_mem_interface(
 						.rst_n(rst_n), 
 						.enable(read_en), 
 						.target_addr(addr), 
-						.data(data), 
+						.data(read_data),
 						.valid(valid),
 						.busy(r_busy)
 						);
@@ -29,7 +30,7 @@ module chip8_mem_interface(
 						.clk(clk),
 						.enable(write_en),
 						.rst_n(rst_n),
-						.data(data),
+						.data(write_data),
 						.target_addr(addr),
 						.success(success),
 						.busy(w_busy)

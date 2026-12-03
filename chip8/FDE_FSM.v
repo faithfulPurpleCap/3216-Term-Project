@@ -65,7 +65,8 @@ module FetchDecodeExecute_FSM( //top level file for project
 										.enable(fetch_enable),
 										.cmd(1'b0),
 										.addr(addr),
-										.data(data),
+										.read_data(data),
+										.write_data(16'd0),
 										.valid(valid),
 										.busy(fetch_busy)
 										);

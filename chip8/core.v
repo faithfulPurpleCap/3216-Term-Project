@@ -11,15 +11,16 @@ module cpu(
     output      [11:0] PC
 );
 // param for FSM for CPU to set control signals, before use in code
-localparam IDLE = 2'd0, EXEC = 2'd1, FLAG = 2'd2, DONE = 2'd3;
-reg [1:0] state;
+localparam IDLE = 3'd0, EXEC = 3'd1, FLAG = 3'd2, DONE = 3'd3,
+           MEM_REQUEST = 3'd4, MEM_WAIT = 3'd5;
+reg [2:0] state;
 
 
 // register file signals
 wire [7:0] rs1data, rs2data;
-wire [3:0] rs1x = (c == 4'hB) ? 4'h0 : x;
+reg [3:0] rs1x;
 wire [3:0] rs2y = y;
-wire [3:0] rd = (state == FLAG) ? 4'hF : x;
+reg [3:0] rd;
 
 reg [7:0] data_wb;
 reg regwren;
@@ -42,6 +43,7 @@ wire [7:0] SP;
 wire stack_full, stack_empty;
 
 reg [11:0] I;
+reg [3:0] mem_index;
 
 // latched value that writes for operations that need a carry at same time
 reg flag_carry;
@@ -55,6 +57,7 @@ reg mem_enable;
 reg mem_cmd;
 reg [24:0] addr;
 wire [15:0] data;
+wire [15:0] mem_write_data = {8'd0, rs1data};
 reg mem_busy;
 wire valid, success;
 
@@ -107,6 +110,8 @@ end
 always @(*) begin
     data_wb   = 8'd0;
     regwren   = 1'b0;
+    rs1x      = (c == 4'hB) ? 4'h0 : x;
+    rd        = (state == FLAG) ? 4'hF : x;
     pc_enable = 1'b0;
     pc_load   = 1'b0;
     pc_next   = nnn;
@@ -114,6 +119,9 @@ always @(*) begin
     pop       = 1'b0;
     delay_load = 1'b0;
     sound_load = 1'b0;
+    mem_enable = 1'b0;
+    mem_cmd   = 1'b0;
+    addr      = {13'd0, I};
 
     if (state == EXEC) begin
         pc_enable = 1'b1;                       // default: PC <- PC + 2
@@ -205,39 +213,41 @@ always @(*) begin
 						  8'h29: ;
 						  
 						  8'h33: begin
-								rs1x = x;
 								bcd_in = rs1data;					  
 						  end
 						  
-						  8'h55: begin
+                    8'h55: ;
 						  
-								 
-						  
-						  end
-						  
-						  8'h65: ;
+                    8'h65: ;
 						  
                     default: ;
                   endcase
 
-            4'hA:
-					I <= nnn; //
-
 				4'hD:
 					; //display (VGA output)
 				
-				4'h0:; //clear screen
-				
 				4'hC: begin
-					rd <= x;
-					data_wb <= nn & rand;
-					
-				
+					data_wb = nn & rand;
 				end
 				
 				
             default: ;
         endcase
+    end
+    else if (state == MEM_REQUEST || state == MEM_WAIT) begin
+        rs1x = mem_index;
+        rd = mem_index;
+        addr = {13'd0, I + {8'd0, mem_index}};
+        mem_cmd = (nn == 8'h55);
+
+        if (state == MEM_REQUEST) begin
+            mem_enable = 1'b1;
+        end else if ((mem_cmd && success) || (!mem_cmd && valid)) begin
+            if (!mem_cmd) begin
+                regwren = 1'b1;
+                data_wb = data[7:0];
+            end
+        end
     end
     else if (state == FLAG) begin
         regwren = 1'b1;
@@ -251,6 +261,7 @@ always @(posedge clk or negedge rst) begin
         state  <= IDLE;
         flag_carry <= 1'b0;
         I      <= 12'd0;
+        mem_index <= 4'd0;
     end else begin
         case (state)
             IDLE: if (start) state <= EXEC;
@@ -259,10 +270,26 @@ always @(posedge clk or negedge rst) begin
                 flag_carry <= alu_flag;
                 if (c == 4'hA) I <= nnn;
                 else if (c == 4'hF && nn == 8'h1E) I <= I + rs1data;
-                state <= needs_flag ? FLAG : DONE;
+                if (c == 4'hF && (nn == 8'h55 || nn == 8'h65)) begin
+                    mem_index <= 4'd0;
+                    state <= MEM_REQUEST;
+                end else begin
+                    state <= needs_flag ? FLAG : DONE;
+                end
             end
 
             FLAG: state <= DONE;
+            MEM_REQUEST: state <= MEM_WAIT;
+            MEM_WAIT: begin
+                if ((nn == 8'h55 && success) || (nn == 8'h65 && valid)) begin
+                    if (mem_index == x)
+                        state <= DONE;
+                    else begin
+                        mem_index <= mem_index + 4'd1;
+                        state <= MEM_REQUEST;
+                    end
+                end
+            end
             DONE: state <= IDLE;
         endcase
     end
@@ -326,7 +353,7 @@ end
         .out(sound_val)
         );
 		  
-	hex_to_bcd(.clk(clk),
+	hex_to_bcd bcd(.clk(clk),
 				.hex_in(bcd_in),
 				.hundreds(bcd_h),
 				.tens(bcd_t),
@@ -347,8 +374,9 @@ end
 												.rst_n(rst),
 												.enable(mem_enable),
 												.cmd(mem_cmd),
-												.addr(addr)
-												.data(data),
+												.addr(addr),
+												.read_data(data),
+												.write_data(mem_write_data),
 												.valid(valid),
 												.success(success),
 												.busy(mem_busy)
