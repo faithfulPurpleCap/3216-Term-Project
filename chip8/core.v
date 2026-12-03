@@ -45,6 +45,10 @@ module cpu #(
     reg [7:0] sprite_latch;
     reg [1:0] bcd_index;
     reg [23:0] bcd_latch;
+    reg booting;
+    reg boot_copy_pending;
+    reg [11:0] boot_copy_address;
+    reg [11:0] rom_address;
     reg [12:0] loader_address;
     reg run_previous;
     reg [31:0] timer_counter;
@@ -60,6 +64,7 @@ module cpu #(
     reg memory_read_enable;
     reg memory_write_enable;
     reg [7:0] memory_write_data;
+    wire [31:0] rom_data;
 
     wire [7:0] rx_data;
     wire rx_valid;
@@ -78,8 +83,14 @@ module cpu #(
     wire row_valid;
     wire [7:0] vx = V[opcode[11:8]];
     wire [7:0] vy = V[opcode[7:4]];
-    integer init_index;
     integer reset_index;
+
+    initial begin
+        booting = 1'b1;
+        boot_copy_pending = 1'b0;
+        boot_copy_address = 12'd0;
+        rom_address = 12'd0;
+    end
 
     assign font_query_address = (state == ST_DRAW_READ ||
                                  state == ST_DRAW_CAPTURE ||
@@ -103,18 +114,19 @@ module cpu #(
         end
     endfunction
 
-    initial begin
-        for (init_index = 0; init_index < 4096; init_index = init_index + 1)
-            memory[init_index] = 8'd0;
-    end
-
     always @(*) begin
         memory_address = 12'd0;
         memory_read_enable = 1'b0;
         memory_write_enable = 1'b0;
         memory_write_data = 8'd0;
 
-        if (!run) begin
+        if (booting) begin
+            if (boot_copy_pending) begin
+                memory_address = boot_copy_address;
+                memory_write_enable = 1'b1;
+                memory_write_data = rom_data[7:0];
+            end
+        end else if (!run) begin
             if (!run_previous && rx_valid && loader_address < 13'h1000) begin
                 memory_address = loader_address[11:0];
                 memory_write_enable = 1'b1;
@@ -175,6 +187,12 @@ module cpu #(
         if (memory_read_enable)
             memory_read_data <= memory[memory_address];
     end
+
+    chip8_rom program_rom (
+        .address(rom_address),
+        .clock(clk),
+        .q(rom_data)
+    );
 
     uart_receiver #(.CLKS_PER_BIT(UART_CLKS_PER_BIT)) uart (
         .clk(clk),
@@ -244,6 +262,10 @@ module cpu #(
             sprite_latch <= 8'd0;
             bcd_index <= 2'd0;
             bcd_latch <= 24'd0;
+            booting <= 1'b1;
+            boot_copy_pending <= 1'b0;
+            boot_copy_address <= 12'd0;
+            rom_address <= 12'd0;
             loader_address <= 13'h0200;
             run_previous <= 1'b0;
             timer_counter <= 32'd0;
@@ -260,7 +282,33 @@ module cpu #(
             clear_screen <= 1'b0;
             draw_start <= 1'b0;
 
-            if (!run) begin
+            if (booting) begin
+                PC <= 12'h200;
+                I <= 12'd0;
+                SP <= 5'd0;
+                state <= ST_FETCH_HIGH;
+                timer_counter <= 32'd0;
+                delay_timer <= 8'd0;
+                sound_timer <= 8'd0;
+                loader_address <= 13'h0200;
+                run_previous <= 1'b0;
+                transfer_index <= 5'd0;
+                draw_row <= 4'd0;
+                clear_screen <= 1'b1;
+                for (reset_index = 0; reset_index < 16; reset_index = reset_index + 1)
+                    V[reset_index] <= 8'd0;
+
+                if (!boot_copy_pending) begin
+                    boot_copy_pending <= 1'b1;
+                    rom_address <= 12'd1;
+                end else if (boot_copy_address == 12'hFFF) begin
+                    booting <= 1'b0;
+                    boot_copy_pending <= 1'b0;
+                end else begin
+                    boot_copy_address <= boot_copy_address + 12'd1;
+                    rom_address <= rom_address + 12'd1;
+                end
+            end else if (!run) begin
                 PC <= 12'h200;
                 I <= 12'd0;
                 SP <= 5'd0;
