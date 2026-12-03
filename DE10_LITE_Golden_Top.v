@@ -123,17 +123,65 @@ module DE10_LITE_Golden_Top(
 
 
 
-//=======================================================
-//  REG/WIRE declarations
-//=======================================================
+wire pixel_clk;
+wire sound_active;
+wire h_sync;
+wire v_sync;
+wire [3:0] red;
+wire [3:0] green;
+wire [3:0] blue;
 
+// SW[0] low loads raw ROM bytes over UART on ARDUINO_IO[0]; high runs from 0x200.
+pll pixel_clock_generator (
+    .inclk0(MAX10_CLK1_50),
+    .c0(pixel_clk)
+);
 
+FetchDecodeExecute_FSM chip8_system (
+    .clk(MAX10_CLK1_50),
+    .pixel_clk(pixel_clk),
+    .rst_n(KEY[0]),
+    .run(SW[0]),
+    .rx(ARDUINO_IO[0]),
+    .h_sync(h_sync),
+    .v_sync(v_sync),
+    .red(red),
+    .green(green),
+    .blue(blue),
+    .sound_active(sound_active)
+);
 
+assign VGA_R = red;
+assign VGA_G = green;
+assign VGA_B = blue;
+assign VGA_HS = h_sync;
+assign VGA_VS = v_sync;
+assign LEDR = {sound_active, SW[0], 8'b0};
 
-//=======================================================
-//  Structural coding
-//=======================================================
+assign HEX0 = 8'hFF;
+assign HEX1 = 8'hFF;
+assign HEX2 = 8'hFF;
+assign HEX3 = 8'hFF;
+assign HEX4 = 8'hFF;
+assign HEX5 = 8'hFF;
 
+assign DRAM_ADDR = 13'd0;
+assign DRAM_BA = 2'd0;
+assign DRAM_CAS_N = 1'b1;
+assign DRAM_CKE = 1'b0;
+assign DRAM_CLK = 1'b0;
+assign DRAM_CS_N = 1'b1;
+assign DRAM_DQ = 16'hzzzz;
+assign DRAM_LDQM = 1'b1;
+assign DRAM_RAS_N = 1'b1;
+assign DRAM_UDQM = 1'b1;
+assign DRAM_WE_N = 1'b1;
 
-
+assign GSENSOR_CS_N = 1'b1;
+assign GSENSOR_SCLK = 1'b0;
+assign GSENSOR_SDI = 1'bz;
+assign GSENSOR_SDO = 1'bz;
+assign ARDUINO_IO = 16'hzzzz;
+assign ARDUINO_RESET_N = 1'bz;
+assign GPIO = {36{1'bz}};
 endmodule

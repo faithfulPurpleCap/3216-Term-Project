@@ -39,7 +39,7 @@
 
 set_global_assignment -name FAMILY "MAX 10"
 set_global_assignment -name DEVICE 10M50DAF484C6GES
-set_global_assignment -name TOP_LEVEL_ENTITY FetchDecodeExecute_FSM
+set_global_assignment -name TOP_LEVEL_ENTITY DE10_LITE_Golden_Top
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 15.1.0
 set_global_assignment -name PROJECT_CREATION_TIME_DATE "17:45:13 JUNE 17,2016"
 set_global_assignment -name LAST_QUARTUS_VERSION "24.1std.0 Lite Edition"
@@ -432,8 +432,7 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GPIO[32]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GPIO[33]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GPIO[34]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GPIO[35]
-set_global_assignment -name VERILOG_FILE mem/sdram_pll0_bb.v
-set_global_assignment -name QIP_FILE mem/sdram_pll0_bb.qip
+set_global_assignment -name VERILOG_FILE DE10_LITE_Golden_Top.v
 set_global_assignment -name VERILOG_FILE vga/chip8_graphics.v
 set_global_assignment -name VERILOG_FILE vga/chip8_framebuffer.v
 set_global_assignment -name VERILOG_FILE vga/chip8_font.v
@@ -443,21 +442,6 @@ set_global_assignment -name VERILOG_FILE uart/uart_receiver.v
 set_global_assignment -name VERILOG_FILE uart/key_input.v
 set_global_assignment -name VERILOG_FILE chip8/core.v
 set_global_assignment -name VERILOG_FILE chip8/FDE_FSM.v
-set_global_assignment -name VERILOG_FILE mem/Sdram_WR_FIFO.v
-set_global_assignment -name VERILOG_FILE mem/Sdram_RD_FIFO.v
-set_global_assignment -name SOURCE_FILE mem/Sdram_Params.h
-set_global_assignment -name VERILOG_FILE mem/Sdram_Control.v
-set_global_assignment -name VERILOG_FILE mem/sdr_data_path.v
-set_global_assignment -name VERILOG_FILE mem/control_interface.v
-set_global_assignment -name VERILOG_FILE mem/command.v
 set_global_assignment -name VERILOG_FILE VGA_Controller.v
 set_global_assignment -name QIP_FILE ip/pll.qip
-set_global_assignment -name QIP_FILE mem/memPLL/mpll.qip
-set_global_assignment -name VERILOG_FILE chip8/timers.v
-set_global_assignment -name VERILOG_FILE chip8/chip8_decoder.v
-set_global_assignment -name VERILOG_FILE chip8/chip8_mem_interface.v
-set_global_assignment -name VERILOG_FILE chip8/bram_to_sdram.v
-set_global_assignment -name QIP_FILE chip8/chip8_rom.qip
-set_global_assignment -name VERILOG_FILE chip8/hex_to_bcd.v
-set_global_assignment -name QIP_FILE chip8/timer_pll.qip
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

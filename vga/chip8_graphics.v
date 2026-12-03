@@ -1,6 +1,6 @@
 // Integrate into DE10_LITE_Golden_Top using the existing Lab 5 PLL and VGA timing.
 module chip8_graphics (
-    input wire pixel_clk, reset_n,
+    input wire cpu_clk, pixel_clk, reset_n,
     input wire clear_screen, draw_start,
     input wire [7:0] draw_x, draw_y,
     input wire [3:0] sprite_height,
@@ -13,8 +13,8 @@ module chip8_graphics (
     wire [2047:0] pixels;
     wire [31:0] column, row;
     wire disp_ena;
-    // All graphics commands must be synchronous to pixel_clk.
-    chip8_framebuffer fb (.clk(pixel_clk), .reset_n(reset_n),
+    // Framebuffer writes use cpu_clk; VGA timing and scanout use pixel_clk.
+    chip8_framebuffer fb (.clk(cpu_clk), .reset_n(reset_n),
         .clear_screen(clear_screen), .draw_start(draw_start),
         .draw_x(draw_x), .draw_y(draw_y), .sprite_height(sprite_height),
         .row_valid(row_valid), .sprite_data(sprite_data), .row_ready(row_ready),
