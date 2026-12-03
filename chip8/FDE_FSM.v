@@ -12,7 +12,9 @@ module FetchDecodeExecute_FSM #(
     output wire [3:0] red,
     output wire [3:0] green,
     output wire [3:0] blue,
-    output wire sound_active
+    output wire sound_active,
+    output wire [15:0] keys_out,
+    output wire [7:0]  rx_byte_out
 );
     cpu #(
         .CLK_HZ(CLK_HZ),
@@ -28,6 +30,8 @@ module FetchDecodeExecute_FSM #(
         .red(red),
         .green(green),
         .blue(blue),
-        .sound_active(sound_active)
+        .sound_active(sound_active),
+        .keys_out(keys_out),
+        .rx_byte_out(rx_byte_out)
     );
 endmodule

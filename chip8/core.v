@@ -1,6 +1,7 @@
 module cpu #(
     parameter integer CLK_HZ = 50000000,
-    parameter integer UART_CLKS_PER_BIT = 434
+    parameter integer UART_CLKS_PER_BIT = 434,
+    parameter integer INSTR_PER_SEC = 600    // CHIP-8 speed limit (instructions per second)
 ) (
     input wire clk,
     input wire pixel_clk,
@@ -12,7 +13,9 @@ module cpu #(
     output wire [3:0] red,
     output wire [3:0] green,
     output wire [3:0] blue,
-    output wire sound_active
+    output wire sound_active,
+    output wire [15:0] keys_out,   // decoded held keys (for the board LEDs)
+    output wire [7:0]  rx_byte_out // last raw byte received (for the board LEDs)
 );
     localparam [4:0] ST_FETCH_HIGH = 5'd0,
                      ST_FETCH_LOW = 5'd1,
@@ -28,6 +31,9 @@ module cpu #(
                      ST_LOAD_CAPTURE = 5'd11,
                      ST_BCD = 5'd12;
     localparam integer TIMER_PERIOD = (CLK_HZ >= 60) ? CLK_HZ / 60 : 1;
+    localparam integer IPS_PERIOD   = (INSTR_PER_SEC > 0 && CLK_HZ / INSTR_PER_SEC > 1) ? CLK_HZ / INSTR_PER_SEC : 1;
+    reg [31:0] ips_cnt;
+    wire ips_tick = (ips_cnt >= IPS_PERIOD - 1);
 
     reg [7:0] memory [0:4095];
     reg [7:0] memory_read_data;
@@ -45,10 +51,6 @@ module cpu #(
     reg [7:0] sprite_latch;
     reg [1:0] bcd_index;
     reg [23:0] bcd_latch;
-    reg booting;
-    reg boot_copy_pending;
-    reg [11:0] boot_copy_address;
-    reg [11:0] rom_address;
     reg [12:0] loader_address;
     reg run_previous;
     reg [31:0] timer_counter;
@@ -64,7 +66,6 @@ module cpu #(
     reg memory_read_enable;
     reg memory_write_enable;
     reg [7:0] memory_write_data;
-    wire [31:0] rom_data;
 
     wire [7:0] rx_data;
     wire rx_valid;
@@ -83,14 +84,8 @@ module cpu #(
     wire row_valid;
     wire [7:0] vx = V[opcode[11:8]];
     wire [7:0] vy = V[opcode[7:4]];
+    integer init_index;
     integer reset_index;
-
-    initial begin
-        booting = 1'b1;
-        boot_copy_pending = 1'b0;
-        boot_copy_address = 12'd0;
-        rom_address = 12'd0;
-    end
 
     assign font_query_address = (state == ST_DRAW_READ ||
                                  state == ST_DRAW_CAPTURE ||
@@ -114,19 +109,23 @@ module cpu #(
         end
     endfunction
 
+    // Memory starts out holding the game: roms/rom.hex is 4096 lines, one byte
+    // per line (0x000-0x1FF zeros, ROM from 0x200). A UART load with run = 0
+    // can still overwrite it.
+    initial begin
+        $readmemh("roms/rom.hex", memory);
+    end
+
+    assign keys_out    = keys;
+    assign rx_byte_out = rx_data;
+
     always @(*) begin
         memory_address = 12'd0;
         memory_read_enable = 1'b0;
         memory_write_enable = 1'b0;
         memory_write_data = 8'd0;
 
-        if (booting) begin
-            if (boot_copy_pending) begin
-                memory_address = boot_copy_address;
-                memory_write_enable = 1'b1;
-                memory_write_data = rom_data[7:0];
-            end
-        end else if (!run) begin
+        if (!run) begin
             if (!run_previous && rx_valid && loader_address < 13'h1000) begin
                 memory_address = loader_address[11:0];
                 memory_write_enable = 1'b1;
@@ -187,12 +186,6 @@ module cpu #(
         if (memory_read_enable)
             memory_read_data <= memory[memory_address];
     end
-
-    chip8_rom program_rom (
-        .address(rom_address),
-        .clock(clk),
-        .q(rom_data)
-    );
 
     uart_receiver #(.CLKS_PER_BIT(UART_CLKS_PER_BIT)) uart (
         .clk(clk),
@@ -262,12 +255,9 @@ module cpu #(
             sprite_latch <= 8'd0;
             bcd_index <= 2'd0;
             bcd_latch <= 24'd0;
-            booting <= 1'b1;
-            boot_copy_pending <= 1'b0;
-            boot_copy_address <= 12'd0;
-            rom_address <= 12'd0;
             loader_address <= 13'h0200;
             run_previous <= 1'b0;
+            ips_cnt <= 32'd0;
             timer_counter <= 32'd0;
             delay_timer <= 8'd0;
             sound_timer <= 8'd0;
@@ -282,33 +272,7 @@ module cpu #(
             clear_screen <= 1'b0;
             draw_start <= 1'b0;
 
-            if (booting) begin
-                PC <= 12'h200;
-                I <= 12'd0;
-                SP <= 5'd0;
-                state <= ST_FETCH_HIGH;
-                timer_counter <= 32'd0;
-                delay_timer <= 8'd0;
-                sound_timer <= 8'd0;
-                loader_address <= 13'h0200;
-                run_previous <= 1'b0;
-                transfer_index <= 5'd0;
-                draw_row <= 4'd0;
-                clear_screen <= 1'b1;
-                for (reset_index = 0; reset_index < 16; reset_index = reset_index + 1)
-                    V[reset_index] <= 8'd0;
-
-                if (!boot_copy_pending) begin
-                    boot_copy_pending <= 1'b1;
-                    rom_address <= 12'd1;
-                end else if (boot_copy_address == 12'hFFF) begin
-                    booting <= 1'b0;
-                    boot_copy_pending <= 1'b0;
-                end else begin
-                    boot_copy_address <= boot_copy_address + 12'd1;
-                    rom_address <= rom_address + 12'd1;
-                end
-            end else if (!run) begin
+            if (!run) begin
                 PC <= 12'h200;
                 I <= 12'd0;
                 SP <= 5'd0;
@@ -328,6 +292,7 @@ module cpu #(
                     loader_address <= loader_address + 13'd1;
             end else begin
                 run_previous <= 1'b1;
+                ips_cnt <= ips_tick ? 32'd0 : ips_cnt + 32'd1;
 
                 if (timer_counter == TIMER_PERIOD - 1) begin
                     timer_counter <= 32'd0;
@@ -340,7 +305,7 @@ module cpu #(
                 end
 
                 case (state)
-                    ST_FETCH_HIGH: state <= ST_FETCH_LOW;
+                    ST_FETCH_HIGH: if (ips_tick) state <= ST_FETCH_LOW;
 
                     ST_FETCH_LOW: begin
                         fetched_high_byte <= memory_read_data;

@@ -125,6 +125,8 @@ module DE10_LITE_Golden_Top(
 
 wire pixel_clk;
 wire sound_active;
+wire [15:0] keys;
+wire [7:0]  rx_byte;
 wire h_sync;
 wire v_sync;
 wire [3:0] red;
@@ -142,13 +144,15 @@ FetchDecodeExecute_FSM chip8_system (
     .pixel_clk(pixel_clk),
     .rst_n(KEY[0]),
     .run(SW[0]),
-    .rx(ARDUINO_IO[0]),
+    .rx(GPIO[0]),            // UART from the USB-UART adapter (JP1 pin 1)
     .h_sync(h_sync),
     .v_sync(v_sync),
     .red(red),
     .green(green),
     .blue(blue),
-    .sound_active(sound_active)
+    .sound_active(sound_active),
+    .keys_out(keys),
+    .rx_byte_out(rx_byte)
 );
 
 assign VGA_R = red;
@@ -156,7 +160,11 @@ assign VGA_G = green;
 assign VGA_B = blue;
 assign VGA_HS = h_sync;
 assign VGA_VS = v_sync;
-assign LEDR = {sound_active, SW[0], 8'b0};
+// LEDs:  SW9 down = last raw byte received
+//        SW9 up   = decoded held keys (SW0 must be UP = run mode; SW8 picks keys 0-7 or 8-F)
+//        LEDR[9] = sound, LEDR[8] = run (SW0)
+assign LEDR[9:8] = {sound_active, SW[0]};
+assign LEDR[7:0] = SW[9] ? (SW[8] ? keys[15:8] : keys[7:0]) : rx_byte;
 
 assign HEX0 = 8'hFF;
 assign HEX1 = 8'hFF;
@@ -183,5 +191,5 @@ assign GSENSOR_SDI = 1'bz;
 assign GSENSOR_SDO = 1'bz;
 assign ARDUINO_IO = 16'hzzzz;
 assign ARDUINO_RESET_N = 1'bz;
-assign GPIO = {36{1'bz}};
+assign GPIO = {36{1'bz}};  // GPIO[0] is the UART input, nothing drives it from the FPGA
 endmodule
