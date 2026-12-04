@@ -1,19 +1,5 @@
 `timescale 1ns/1ps
-// =============================================================================
-// tb_uart_input.v  -  testbench for uart_rx + key_input   (SIMULATION ONLY)
-// =============================================================================
-// A testbench is a "fake outside world". It is never put on the FPGA.
-// Here it pretends to be the PC: it wiggles the 'rx' wire to send bytes, then
-// checks that uart_rx and key_input produce the right outputs and prints
-// PASS / FAIL for each check.
-//
-// To make simulation fast we use CLKS_PER_BIT = 16 instead of 434. The logic is
-// the same; only the bit time is shorter.
-//
-// Run with Icarus Verilog:   iverilog -o sim tb_uart_input.v uart_rx.v key_input.v
-//                            vvp sim
-// (ModelSim works too: compile the three files and run tb_uart_input.)
-// =============================================================================
+
 module test_uart_input;
     localparam CPB = 16;                  // clocks per bit (short, for fast sim)
 
@@ -23,7 +9,7 @@ module test_uart_input;
     wire        key_event;
     integer     errors = 0;
 
-    // ---- the two modules being tested (called "devices under test") ----------
+    // ---- the two modules being tested  ----------
     uart_receiver   #(.CLKS_PER_BIT(CPB)) u0 (clk, rst_n, rx, data, valid);
     key_input                       u1 (clk, rst_n, enable, data, valid,
                                         keys, last_key, key_event);
